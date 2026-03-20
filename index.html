@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sigma Content Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #10b981;
+    --error: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .api-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .api-grid { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+  }
+
+  input[type="password"] {
+    font-family: monospace;
+    letter-spacing: 2px;
+  }
+
+  .topic-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .topic-row input { flex: 1; }
+
+  .channel-select {
+    min-width: 180px;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #5b21b6);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+    font-size: 15px;
+    padding: 15px;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(124,58,237,0.35);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-copy {
+    background: var(--border);
+    color: var(--text);
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 7px;
+  }
+
+  .btn-copy:hover { background: #2a2a3e; }
+
+  .output-section {
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .output-section.visible { display: block; }
+
+  .output-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .output-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent2);
+  }
+
+  .output-content {
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .loading.visible { display: block; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  .loading-text {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .loading-step {
+    color: var(--accent2);
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .status-success { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+  .status-error { background: rgba(239,68,68,0.1); color: var(--error); border: 1px solid rgba(239,68,68,0.2); }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 20px;
+  }
+
+  .tag {
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #a78bfa;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 40px;
+    padding-bottom: 20px;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .char-count {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+    </div>
+    <h1>Sigma Content Generator</h1>
+    <p class="subtitle">AI-powered scripts & SEO — ready to post</p>
+  </header>
+
+  <!-- API Config -->
+  <div class="card">
+    <div class="card-title">⚙️ Configuration</div>
+    <div class="api-grid">
+      <div>
+        <label>Groq API Key</label>
+        <input type="password" id="groqKey" placeholder="gsk_..." />
+      </div>
+      <div>
+        <label>Script Language</label>
+        <select id="language">
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Hinglish">Hinglish (Hindi + English)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic Input -->
+  <div class="card">
+    <div class="card-title">🎯 Content Brief</div>
+    <div style="margin-bottom: 14px;">
+      <label>YouTube Channel</label>
+      <select id="channel" class="channel-select">
+        <option value="Nutraceutical">💊 Nutraceutical Health Channel</option>
+        <option value="Deen Tales">☪️ Deen Tales (Islamic Content)</option>
+        <option value="Personal Finance">💰 Personal Finance India</option>
+      </select>
+    </div>
+    <div style="margin-bottom: 14px;">
+      <label>Video Topic</label>
+      <input type="text" id="topic" placeholder="e.g. Benefits of Vitamin D for Indians..." />
+    </div>
+    <div>
+      <label>Video Type</label>
+      <select id="videoType">
+        <option value="long-form">Long Form (8-12 min) — 600-800 words</option>
+        <option value="shorts">YouTube Short (60 sec) — 150 words</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="generate()" id="generateBtn">
+      ⚡ Generate Content Package
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Generating your content...</div>
+    <div class="loading-step" id="loadingStep">Writing script...</div>
+  </div>
+
+  <!-- Output -->
+  <div class="output-section" id="outputSection">
+    <div id="statusBar"></div>
+
+    <div class="output-block">
+      <div class="output-header">
+        <span class="output-label">📝 Video Script</span>
+        <button class="btn btn-copy" onclick="copyText('scriptOutput')">Copy</button>
+      </div>
+      <div class="output-content" id="scriptOutput"></div>
+    </div>
+
+    <div class="output-block">
+      <div class="output-header">
+        <span class="output-label">🔍 SEO Package</span>
+        <button class="btn btn-copy" onclick="copyText('seoOutput')">Copy</button>
+      </div>
+      <div class="output-content" id="seoOutput"></div>
+    </div>
+
+    <div class="output-block">
+      <div class="output-header">
+        <span class="output-label">🏷️ Tags</span>
+        <button class="btn btn-copy" onclick="copyText('tagsRaw')">Copy All</button>
+      </div>
+      <div class="tag-list" id="tagsOutput"></div>
+      <div style="display:none" id="tagsRaw"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Sigma Content Generator — Built for Arsh 🚀
+  </div>
+
+</div>
+
+<script>
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = 'llama-3.3-70b-versatile';
+
+function getChannelContext(channel) {
+  const contexts = {
+    'Nutraceutical': 'a health and nutrition YouTube channel targeting Indians. The channel focuses on vitamins, supplements, and natural health. The audience is health-conscious Indians aged 25-45.',
+    'Deen Tales': 'an Islamic content YouTube channel. Content includes Islamic stories, lessons from Quran and Hadith, and faith-based lifestyle tips. Audience is Muslim viewers in India and globally.',
+    'Personal Finance': 'a personal finance YouTube channel for Indians. Topics include saving, investing, mutual funds, and achieving financial freedom. Audience is working Indians aged 22-40.'
+  };
+  return contexts[channel] || channel;
+}
+
+async function callGroq(apiKey, prompt) {
+  const response = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 2000,
+      temperature: 0.8
+    })
+  });
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error?.message || 'API Error');
+  }
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
+
+async function generate() {
+  const apiKey = document.getElementById('groqKey').value.trim();
+  const topic = document.getElementById('topic').value.trim();
+  const channel = document.getElementById('channel').value;
+  const language = document.getElementById('language').value;
+  const videoType = document.getElementById('videoType').value;
+
+  if (!apiKey) return showStatus('Please enter your Groq API key', 'error');
+  if (!topic) return showStatus('Please enter a video topic', 'error');
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('outputSection').classList.remove('visible');
+
+  const channelCtx = getChannelContext(channel);
+  const wordCount = videoType === 'shorts' ? '150 words' : '600-800 words';
+  const format = videoType === 'shorts'
+    ? 'Hook (first 5 seconds), Main point, Call to action'
+    : 'Catchy hook (30 sec), 3-4 main segments with timestamps, Product recommendation woven naturally, Strong call to action';
+
+  try {
+    // Step 1: Script
+    setLoadingStep('✍️ Writing script...');
+    const scriptPrompt = `You are a YouTube script writer for ${channelCtx}
+
+Write a ${wordCount} YouTube script in ${language} about: "${topic}"
+
+Format:
+- Title (catchy, clickable)
+- ${format}
+
+Make it engaging, educational, and natural. Do not use asterisks or markdown symbols. Write as spoken words.`;
+
+    const script = await callGroq(apiKey, scriptPrompt);
+    document.getElementById('scriptOutput').textContent = script;
+
+    // Step 2: SEO
+    setLoadingStep('🔍 Generating SEO package...');
+    const seoPrompt = `Based on this YouTube script about "${topic}" for ${channel} channel, generate:
+
+1. SEO TITLE: One powerful YouTube title (under 60 characters, include main keyword)
+2. DESCRIPTION: 150 word video description with keywords naturally included
+3. TAGS: List exactly 10 relevant YouTube tags separated by commas
+
+Script summary: ${script.substring(0, 300)}...
+
+Format your response exactly like this:
+SEO TITLE: [title here]
+DESCRIPTION: [description here]
+TAGS: [tag1, tag2, tag3, tag4, tag5, tag6, tag7, tag8, tag9, tag10]`;
+
+    const seo = await callGroq(apiKey, seoPrompt);
+
+    // Parse SEO
+    const titleMatch = seo.match(/SEO TITLE:\s*(.+)/);
+    const descMatch = seo.match(/DESCRIPTION:\s*([\s\S]+?)(?=TAGS:|$)/);
+    const tagsMatch = seo.match(/TAGS:\s*(.+)/);
+
+    const seoFormatted = `📌 TITLE:\n${titleMatch ? titleMatch[1].trim() : 'See full output'}\n\n📝 DESCRIPTION:\n${descMatch ? descMatch[1].trim() : seo}`;
+    document.getElementById('seoOutput').textContent = seoFormatted;
+
+    // Tags
+    if (tagsMatch) {
+      const tags = tagsMatch[1].split(',').map(t => t.trim()).filter(Boolean);
+      const tagsContainer = document.getElementById('tagsOutput');
+      tagsContainer.innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+      document.getElementById('tagsRaw').textContent = tags.join(', ');
+    }
+
+    document.getElementById('outputSection').classList.add('visible');
+    showStatus('✅ Content package ready! Copy each section and start creating.', 'success');
+
+  } catch (err) {
+    showStatus(`❌ Error: ${err.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('loading').classList.remove('visible');
+  }
+}
+
+function setLoadingStep(text) {
+  document.getElementById('loadingStep').textContent = text;
+}
+
+function showStatus(msg, type) {
+  const bar = document.getElementById('statusBar');
+  bar.innerHTML = `<div class="status-bar status-${type}">${msg}</div>`;
+  document.getElementById('outputSection').classList.add('visible');
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// Enter key on topic
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('topic').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generate();
+  });
+});
+</script>
+</body>
+</html>
